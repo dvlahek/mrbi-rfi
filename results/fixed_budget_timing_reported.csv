@@ -1,0 +1,25 @@
+cohort,solver,budget,method,batch_size,mean_batch_ms
+ImageNet,anderson05,10,zero,2,78.99
+ImageNet,anderson05,10,learned2,2,75.762
+ImageNet,anderson05,10,matched_local,2,80.318
+ImageNet,anderson05,10,feedback_cross,2,78.008
+ImageNet,anderson05,20,zero,2,153.561
+ImageNet,anderson05,20,learned2,2,151.142
+ImageNet,anderson05,20,matched_local,2,157.731
+ImageNet,anderson05,20,feedback_cross,2,158.998
+ImageNet,anderson05,27,zero,2,210.159
+ImageNet,anderson05,27,learned2,2,206.865
+ImageNet,anderson05,27,matched_local,2,206.751
+ImageNet,anderson05,27,feedback_cross,2,209.437
+Hyper-1000,anderson05,10,zero,8,120.446
+Hyper-1000,anderson05,10,learned2,8,117.899
+Hyper-1000,anderson05,10,matched_local,8,113.144
+Hyper-1000,anderson05,10,feedback_cross,8,125.368
+Hyper-1000,anderson05,10,conv_initializer,8,115.076
+Hyper-1000,learned,10,hyperdeq_adapted,8,116.13
+Scalar-512 clean,anderson05,10,zero,8,63.87
+Scalar-512 clean,anderson05,10,picard1,8,63.509
+Scalar-512 clean,anderson05,10,beta,8,64.656
+Scalar-512 clean,anderson05,10,learned2,8,62.646
+Scalar-512 clean,anderson05,10,feedback_cross,8,63.825
+Scalar-512 clean,anderson05,10,matched_local,8,66.379

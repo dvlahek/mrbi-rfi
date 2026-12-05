@@ -1,0 +1,10 @@
+dataset,component,nfe,seconds,source
+CIFAR-10,Predictor shared fit,21504,23.93860479997238,config(2).json
+CIFAR-10,Feedback shared fit,21760,21.086608299985528,config(6).json
+CIFAR-10,Matched-local fit,21504,26.928431099979207,config(7).json
+CIFAR-10,Scalar fit,21504,25.3706223,experiments/mdeq_scalar_confirm.py and validation/reduction_screen_results.md
+CIFAR-10,HyperDEQ pilot shared fit,102912,411.37788429996,config(20261203-160440).json
+CIFAR-10,HyperDEQ stronger shared fit,340992,1163.6752642000793,config(20261203-160440).json
+ImageNet,Predictor shared fit,31744,174.6660124999471,config(10).json predictor_fit
+ImageNet,Feedback shared fit,32000,202.09212270006535,config(10).json feedback_fit
+ImageNet,Matched-local fit,31744,192.1448085999582,config(10).json matched_fit

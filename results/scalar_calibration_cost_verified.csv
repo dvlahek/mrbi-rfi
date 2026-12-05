@@ -1,0 +1,4 @@
+dataset,component,total_nfe,seconds,source
+CIFAR-10,Predictor (Learned2),21504,23.93860479997238,config(2).json indexed text
+CIFAR-10,Scalar fit increment,21504,25.3706223,frozen scalar-confirmation code and validation record
+CIFAR-10,Scalar cumulative,43008,49.30922709997238,sum of unrounded components
