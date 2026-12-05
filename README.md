@@ -7,7 +7,7 @@ This repository accompanies the study *Initialization as Inference Design in Imp
 
 MRBI determines a candidate initial state by minimizing a multiscale residual objective. RFI estimates the correction of a learned initial state from its residual. The latter requires two evaluations of the implicit layer, after which the numerical solver is applied without changing its update rule.
 
-The implementations of MRBI are in `original/code02/mrbi.py` and `mrbi/v1_1.py`. The latter corrects the continuation schedule. The RFI implementation is in `experiments/mdeq_feedback.py`, together with the local and cross-resolution variants. The experiments use the same numerical solver within each initialization comparison, except for the adapted learned-solver comparisons.
+The implementations of MRBI are in `original/code02/mrbi.py` and `mrbi/v1_1.py`. The latter corrects the continuation schedule. The RFI implementation for image equilibrium models is in `experiments/mdeq_feedback.py`. The graph experiments are in `experiments/ignn_rfi.py`, and the training experiments are in `experiments/mdeq_training.py` and `experiments/mdeq_warmup_training.py`. The same numerical solver is used within each initialization comparison, except for the adapted learned-solver comparisons.
 
 ## Installation
 
@@ -28,14 +28,24 @@ python -m experiments.historical_multistart_matched
 python -m experiments.dense_mrbi_reduction
 ```
 
-For experiments on trained equilibrium models, see [experiment settings and commands](configs/README.md). The MDEQ implementation and pretrained networks are obtained from [TorchDEQ](https://github.com/locuslab/torchdeq).
+For experiments on trained equilibrium models, including CIFAR-10, ImageNet and ogbn-arxiv, see [experiment settings and commands](configs/README.md). The MDEQ implementation and pretrained networks are obtained from [TorchDEQ](https://github.com/locuslab/torchdeq). The three graph checkpoints used in the experiments are available at the specified revision of [CAT-MWBP](https://github.com/dvlahek/cat-mwbp). The random-weight MDEQ training experiment does not require pretrained parameters.
+
+A small graph example can be run on a CPU without downloading the dataset.
+
+```sh
+python -m experiments.ignn_rfi --smoke --device cpu --out outputs/ignn_smoke --budgets 4 8 --repeats 1
+```
 
 ## Results
 
-The [results directory](results/) contains the aggregate numerical results reported in the study, including the additional comparisons. At ten evaluations using Anderson acceleration, RFI-cross reduced the mean relative residual over Learned2 by 12.02% on CIFAR-10 and by 7.60% on ImageNet. The comparison uses the same number of implicit-layer evaluations. The matched local correction achieved comparable results.
+The [results directory](results/) contains selected numerical results reported in the study. At ten evaluations using Anderson acceleration, RFI-cross reduced the mean relative residual over Learned2 by 12.02% on CIFAR-10 and by 7.60% on ImageNet. The comparison uses the same number of implicit-layer evaluations. The matched local correction achieved comparable results.
+
+On ogbn-arxiv, the mean reduction in relative residual over Static-graph at eight evaluations was 30.03%. The two initializers use the same number of fitted coefficients and sparse matrix multiplications at this budget. The mean reduction in online time to a tolerance of 0.001 was 14.30% over Static-graph, excluding calibration. The graph experiments use three trained models on the same transductive graph.
+
+During MDEQ training, RFI-cross reduced the number of solver evaluations by 11.60% relative to zero initialization across five seeds. The reduction in continuation evaluations was 1.53% when calibration was included. The experiment does not establish an improvement in classification accuracy or total training time.
 
 ```sh
 python results/summary.py
 ```
 
-The CSV files contain aggregate values, not individual predictions or residual observations. Pretrained backbone weights and the fitted initializer and controller tensors are not included. The confirmation scripts retain their SHA-256 checks for the original fitted artifacts. See [settings](configs/README.md) for the required files. The released summaries can be inspected without downloading the models.
+The CSV files contain aggregate values, not individual predictions or residual observations. The original fitted MDEQ initializer and controller tensors and their output configurations are not included. The confirmation scripts retain their SHA-256 checks for these artifacts. See [settings](configs/README.md) for the required files. The graph and training programs estimate their own correction coefficients, and the released summaries can be inspected without downloading the models.

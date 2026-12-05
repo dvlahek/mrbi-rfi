@@ -19,3 +19,16 @@ The CSV files give the aggregate values used in the study. Residuals are average
 In the learned-solver comparison, `hyperdeq_adapted`, `hyper_pilot` and `feedback_hyper` use a learned controller. The remaining methods use Anderson05. In the weight initialization experiment, the comparison of learned methods uses only the matrices with sufficient reference solutions.
 
 The data include summaries previously computed from individual observations and numerical values transcribed from the recorded experiments and calibration configurations. The complete individual observations and original configuration files are not included. The paired test statistics cannot be recalculated from aggregate means alone. The fixed-budget timing file contains available measured cells, not every possible method and budget.
+
+## Graph and training experiments
+
+| File | Description |
+| --- | --- |
+| `ignn_primary.csv` | All six initializers, three model seeds, Anderson05 fixed budget 8 and target 0.001. Numerical values averaged over the three repeats, with median online seconds within each seed. |
+| `ignn_accuracy_budget4.csv` | Test accuracy at Anderson05 budget 4, averaged over repeats for each model. |
+| `ignn_calibration.csv` | Fitting costs and fitted coefficient counts for the three graph models. |
+| `mdeq_training_final.csv` | All five methods and five seeds. Final common-readout accuracy and total evaluations and times. |
+
+The new CSV values are derived from the recorded final graph test runs and random-weight MDEQ training runs, with decimal values rounded to ten significant digits. The graph fixed-budget rows have no target. The target rows have a maximum budget of 80. The reported graph reduction is the mean of the three paired percentage reductions, not the ratio of pooled means. Online graph timings exclude calibration. The fit time includes induced-graph preparation. Graph calibration calls are on a smaller graph and should not be added directly to full-graph map counts.
+
+The training continuation counts include calibration and the additional evaluations used for phantom gradients and final checks. Overall counts include the shared warm-up. The zero-initialization duration for seed 4 includes an interruption due to laptop sleep. It is retained without modification. These timing data do not establish training acceleration. The graph and training files provide selected summaries, not the complete raw logs.

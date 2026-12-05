@@ -85,3 +85,56 @@ python -m experiments.mdeq_imagenet --stage experiment --data /path/to/imagenet 
 ```
 
 The reported online NFE includes initialization and the independent final residual evaluation. A relative residual of at most 0.001 defines numerical success in the fixed-budget MDEQ comparisons. Dense experiments use an absolute residual tolerance of 1e-8.
+
+## Implicit graph networks
+
+The graph experiment uses the three width-32, rho=0.95 CAT-MWBP models trained for 200 epochs on ogbn-arxiv. Obtain the checkpoints at the following revision.
+
+```sh
+git clone https://github.com/dvlahek/cat-mwbp.git ../cat-mwbp
+git -C ../cat-mwbp checkout --detach daf5f9b833e876953a5addb0b2179ed816714a75
+```
+
+| Training seed | Checkpoint Git blob identifier |
+| --- | --- |
+| 0 | `3333089d84d902be54cd826397c9b84a4648bf66` |
+| 1 | `56ef4dd5b1b5605236277a3c21e0fef85f8273e5` |
+| 2 | `971f0afbbd27fc913e48ee2d014f2fc422ce1c63` |
+
+The files are in `revision_results/audit/ignn_arxiv_w32_e200_s0/trained_model.pt` and the corresponding directories for seeds 1 and 2. The program checks the checkpoint identity. OGB downloads ogbn-arxiv to the specified data directory if needed. The trust flag should be used only with a trusted official OGB dataset cache. The architecture is a controlled contractive graph equilibrium model, not the original IGNN-Solver implementation.
+
+The correction is fitted on the independently normalized training-induced graph (90,941 nodes), with reference residual tolerance 1e-6 and cap 700. No validation or test labels are used for fitting. The full graph comprises 169,343 nodes, with 5,418,976 equilibrium coordinates. Both Picard and guarded Anderson05 are evaluated at budgets 4, 8, 16 and 32. The time-to-target comparisons use relative tolerances 0.01 and 0.001, with cap 80. The evaluation counts include initialization and the final check. Additional sparse adjacency multiplications and calibration are reported separately.
+
+```sh
+for s in 0 1 2; do
+  python -m experiments.ignn_rfi \
+    --checkpoint "../cat-mwbp/revision_results/audit/ignn_arxiv_w32_e200_s${s}/trained_model.pt" \
+    --data-root data/ogb --out "outputs/ignn_test_s${s}" \
+    --device cuda --trust-ogb-cache --budgets 4 8 16 32 \
+    --repeats 3 --seed "$s" --evaluate-test
+done
+```
+
+These are the final test-label settings. The preceding development runs used validation labels, one timing repeat and the same four budgets. The budget of eight evaluations with Anderson05 and the tolerance of 0.001 were selected from development before the test-label evaluation. The numerical residual is evaluated on the same full graph in both cases. The timings are synchronized, and the three repetitions do not constitute independent models.
+
+## MDEQ training
+
+The CIFAR-10 large architecture is obtained from the pinned TorchDEQ revision given above. The five training variants start from randomly initialized network parameters, use two common zero-initialized warm-up epochs and continue for three epochs. The optimizer state and warm-up parameters are restored for each method. The split uses seed 70439, with 4,096 optimizer inputs, 64 calibration inputs and 512 validation inputs, all disjoint subsets of the official training partition. No official test images are accessed. All trainable parameters are updated, with normalization running statistics fixed during continuation. The batch size is eight, the continuation target is 0.01 and the solver cap is 32. Calibration is repeated at continuation epochs 1 and 3. Five phantom steps use damping 0.7. AdamW uses learning rate 3e-4 and weight decay 1e-4, with gradient clipping at one.
+
+```sh
+for s in 1 2 3 4 5; do
+  python -m experiments.mdeq_warmup_training --device cuda --seed "$s" \
+    --out "outputs/mdeq_warmup_s${s}"
+done
+```
+
+The program records the shared warm-up costs, solver and calibration evaluations, additional tracked evaluations, final checks and common-readout validation results. The common validation solver has a budget of 80 evaluations. The timings exclude validation and checkpoint writes. A laptop sleep interruption affected the recorded zero-initialization duration in seed 4, and the recorded value is retained in the results.
+
+The preceding pretrained fine-tuning experiments use 1,024 optimizer inputs, 64 calibration inputs, 256 validation inputs and two epochs. Their calibration-inclusive evaluation counts did not improve over zero initialization. The first run uses a fixed budget of 18 evaluations and the second uses a target of 0.01 with the same cap.
+
+```sh
+python -m experiments.mdeq_training --device cuda --out outputs/mdeq_finetune_fixed
+python -m experiments.mdeq_training --device cuda --target 0.01 --out outputs/mdeq_finetune_target
+```
+
+The fine-tuning programs require the pinned CIFAR-10 checkpoint. Run each experiment in a new output directory. Do not execute simultaneous experiments on the same GPU when measuring time.
