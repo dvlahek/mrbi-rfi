@@ -49,3 +49,7 @@ python results/summary.py
 ```
 
 The CSV files contain aggregate values, not individual predictions or residual observations. The original fitted MDEQ initializer and controller tensors and their output configurations are not included. The confirmation scripts retain their SHA-256 checks for these artifacts. See [settings](configs/README.md) for the required files. The graph and training programs estimate their own correction coefficients, and the released summaries can be inspected without downloading the models.
+
+## License
+
+The authors' software in this repository is distributed under the [MIT License](LICENSE). External datasets, upstream implementations and checkpoints remain subject to their respective terms.
