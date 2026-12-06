@@ -1,0 +1,71 @@
+{
+  "mode": "full",
+  "seed": 1,
+  "width": 32,
+  "rho": 0.95,
+  "epochs": 20,
+  "device": "cuda",
+  "torch_version": "2.11.0a0+a6c236b9fd.nv26.03.46836102",
+  "cuda_version": "13.2",
+  "gpu": "NVIDIA GB10",
+  "training_lr": 0.01,
+  "training_weight_decay": 0.0001,
+  "forward_tol": 2e-05,
+  "backward_tol": 1e-05,
+  "reference_tol": 1e-06,
+  "reference_cap": 700,
+  "ridge": 0.01,
+  "calibration": "unlabeled training-induced graph; independently normalized",
+  "completed": true,
+  "dataset": "ogbn-products",
+  "nodes": 2449029,
+  "edges_with_loops": 126167053,
+  "calibration_nodes": 196615,
+  "calibration_edges_with_loops": 11099841,
+  "classes": 47,
+  "features": 100,
+  "split_sizes": {
+    "train": 196615,
+    "valid": 39323,
+    "test": 2213091
+  },
+  "split_hashes": {
+    "train": "bdeff6c88c0304a6588ea3f8640ab807fb5371e80f6c0c98ab98cbe98cd55f81",
+    "valid": "3195e41378e7ab0744abfbaeeb5d56340a52244e46b09aeb2c24ec5393b2052a",
+    "test": "c4bf7283403c40af28f135774bbb89b5d5e230eb75b0678090d360bdc3080b9d"
+  },
+  "implicit_dimension": 78368928,
+  "induced_setup_seconds": 0.4217911370215006,
+  "total_data_setup_seconds": 10.937698202964384,
+  "checkpoint_sha256": "c1c989949614a07b48c3170fe5e494d0dda23ad39a03dafc547c1149cef27d5e",
+  "full_reference_rr": 9.801680107557331e-07,
+  "full_reference_nfe": 86,
+  "full_reference_accuracy": 0.5504472851753235,
+  "evaluation_split": "test",
+  "methods": [
+    "zero",
+    "picard2",
+    "learned2",
+    "static_graph",
+    "rfi_local",
+    "rfi_graph"
+  ],
+  "budgets": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "targets": [
+    0.01,
+    0.001
+  ],
+  "solvers": [
+    "picard",
+    "anderson05"
+  ],
+  "repeats": 3,
+  "expected_eval_rows": 216,
+  "all_methods_succeeded": true,
+  "elapsed_seconds": 948.711450022005
+}
