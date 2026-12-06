@@ -124,7 +124,7 @@ python -m experiments.ignn_products --mode preflight --device cuda --trust-ogb-c
 bash scripts/run_products_full.sh
 ```
 
-The trust flag is only for the official OGB cache in a trusted directory. Full runs retain all six initializers, both solvers, four fixed budgets and two target tolerances with three timing repeats. The primary comparison is Anderson05 at eight evaluations and time to relative tolerance 0.001. Aggregate timing within each model by the median of the three repeats. Report paired percentage reductions across the three models; do not treat repetitions or individual nodes as independent model samples. The original products output artifacts are pending deposit.
+The trust flag is only for the official OGB cache in a trusted directory. Full runs retain all six initializers, both solvers, four fixed budgets and two target tolerances with three timing repeats. The primary comparison is Anderson05 at eight evaluations and time to relative tolerance 0.001. Aggregate timing within each model by the median of the three repeats. Report paired percentage reductions across the three models; do not treat repetitions or individual nodes as independent model samples. The original output artifacts are included under `artifacts/ogbn-products/seed0` through `seed2`. The recorded checkpoints and fitted coefficients are supplied unchanged; the run commands above retrain and refit the models, rather than loading these artifacts. To reconstruct the reported numerical summaries without a GPU, run `python results/summarize_products.py`.
 
 ## MDEQ training
 

@@ -1,7 +1,7 @@
 """Independent graph replication of the frozen RFI initialization protocol.
 
-The implicit layer and training adjoint below are from the authors' CAT-MWBP
-benchmark, revision daf5f9b833e876953a5addb0b2179ed816714a75.
+The implicit layer and training adjoint below follow the original graph training
+source supplied in reproduction/ (revision daf5f9b833e876953a5addb0b2179ed816714a75).
 The initializer and numerical solver are the unchanged ignn_rfi functions.
 """
 from __future__ import annotations

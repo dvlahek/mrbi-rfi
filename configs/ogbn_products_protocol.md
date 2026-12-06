@@ -1,6 +1,6 @@
 # ogbn-products replication (locked before real data evaluation)
 
-2026-12-06. Separate experimental branch, no changes to Stage21 or main algorithms.
+2026-12-06. Protocol defined before real-data evaluation.
 The objective is to replicate the arxiv RFI-graph versus equal-size Static-graph
 result on a second real transductive graph. The original arxiv protocol determines
 the primary comparison: Anderson05, 8 total implicit-map calls (9 SpMM for both
@@ -17,7 +17,7 @@ training-induced graph, ridge=.01, reference relative tolerance1e-6 and cap700,
 initializer and controlled Anderson/Picard solver as in ignn_rfi.py are used.
 The CPU CSR normalization is memory-efficient but must pass equivalence tests.
 Models are trained from scratch automatically, using the authors' original
-CAT-MWBP implicit adjoint and the same Adam/loss/initialization and tolerances.
+implicit adjoint and the same Adam/loss/initialization and tolerances.
 For feasibility use a fixed 20 full-batch training epochs rather than arxiv200.
 Best validation checkpoint is frozen before evaluation; no test labels used for
 training or selecting models. This is a controlled replication of the
