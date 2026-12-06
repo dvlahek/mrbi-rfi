@@ -7,7 +7,7 @@ This repository accompanies the study *Initialization as Inference Design in Imp
 
 MRBI determines a candidate initial state by minimizing a multiscale residual objective. RFI estimates the correction of a learned initial state from its residual. The latter requires two evaluations of the implicit layer, after which the numerical solver is applied without changing its update rule.
 
-The implementations of MRBI are in `original/code02/mrbi.py` and `mrbi/v1_1.py`. The latter corrects the continuation schedule. The RFI implementation for image equilibrium models is in `experiments/mdeq_feedback.py`. The graph experiments are in `experiments/ignn_rfi.py`, and the training experiments are in `experiments/mdeq_training.py` and `experiments/mdeq_warmup_training.py`. The same numerical solver is used within each initialization comparison, except for the adapted learned-solver comparisons.
+The implementations of MRBI are in `original/code02/mrbi.py` and `mrbi/v1_1.py`. The latter corrects the continuation schedule. The RFI implementation for image equilibrium models is in `experiments/mdeq_feedback.py`. The graph experiments are in `experiments/ignn_rfi.py` and `experiments/ignn_products.py`, and the training experiments are in `experiments/mdeq_training.py` and `experiments/mdeq_warmup_training.py`. The same numerical solver is used within each initialization comparison, except for the adapted learned-solver comparisons.
 
 ## Installation
 
@@ -38,7 +38,7 @@ python -m experiments.ignn_rfi --smoke --device cpu --out outputs/ignn_smoke --b
 
 ## Results
 
-The [results directory](results/) contains selected numerical results reported in the study. At ten evaluations using Anderson acceleration, RFI-cross reduced the mean relative residual over Learned2 by 12.02% on CIFAR-10 and by 7.60% on ImageNet. The comparison uses the same number of implicit-layer evaluations. The matched local correction achieved comparable results.
+The [results directory](results/) contains selected numerical results reported in the study. At ten evaluations using Anderson acceleration, RFI-cross reduced the mean relative residual over Learned2 by 12.02% on CIFAR-10 and by 7.60% on ImageNet. The comparison uses the same number of implicit-layer evaluations. Against Static-cross, which also matches the number of fitted coefficients, the reductions were 9.52% and 6.93%, respectively. The matched local correction achieved comparable results.
 
 On ogbn-arxiv, the mean reduction in relative residual over Static-graph at eight evaluations was 30.03%. The two initializers use the same number of fitted coefficients and sparse matrix multiplications at this budget. The mean reduction in online time to a tolerance of 0.001 was 14.30% over Static-graph, excluding calibration. The graph experiments use three trained models on the same transductive graph.
 
