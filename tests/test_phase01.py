@@ -13,7 +13,10 @@ from mrbi.geometry import gaussian_geometry, ridge_correction
 
 def test_original_snapshot():
     path = Path(original.__file__)
-    assert hashlib.sha256(path.read_bytes()).hexdigest() == (
+    # Git on Windows can convert LF to CRLF during checkout.
+    # Normalize only line endings. All other source bytes must match.
+    source = path.read_bytes().replace(b"\r\n", b"\n")
+    assert hashlib.sha256(source).hexdigest() == (
         "608617aba7d964fe9642d9315930de6d6e48100a61018d5efc8188de5f3ae374"
     )
 
