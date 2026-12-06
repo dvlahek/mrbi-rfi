@@ -50,7 +50,7 @@ During MDEQ training, RFI-cross reduced the number of solver evaluations by 11.6
 python results/summary.py
 ```
 
-For image experiments, the CSV files contain aggregate values, not individual predictions or residual observations. For ogbn-products, the complete graph-level evaluation records are included. The original fitted MDEQ initializer and controller tensors and their output configurations are not included. The confirmation scripts retain their SHA-256 checks for these artifacts. See [settings](configs/README.md) for the required files. The graph and training programs estimate their own correction coefficients, and the released summaries can be inspected without downloading the models.
+For the image inference experiments, the CSV files contain aggregate values, not individual predictions or residual observations. Both graph experiments include the complete final graph-level evaluation records; the random-weight training experiment includes the recorded per-epoch summaries. The original fitted MDEQ initializer and controller tensors and their output configurations are not included. The confirmation scripts retain their SHA-256 checks for these artifacts. See [settings](configs/README.md) for the required files. The graph and training programs estimate their own correction coefficients, and the released summaries can be inspected without downloading the models.
 
 ## License
 

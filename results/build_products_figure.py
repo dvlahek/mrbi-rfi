@@ -21,4 +21,4 @@ ax[0].set_yscale('log');ax[0].set_xticks([4,8,16,32]);ax[0].set_xlabel('Total NF
 ax[1].bar(mean.index.astype(str),mean,color=['#009E73' if a>0 else '#D55E00' for a in mean],width=.55)
 ax[1].errorbar(mean.index.astype(str),mean,yerr=[mean-lo,hi-mean],fmt='none',ecolor='#333333',capsize=2,lw=.8)
 ax[1].axhline(0,color='#444444',lw=.8);ax[1].set_xlabel('Total NFE');ax[1].set_ylabel('Residual reduction (%)');ax[1].grid(axis='y',alpha=.17)
-fig.savefig(p.parent/'SUPPLEMENT/products_curve.pdf');plt.close(fig)
+fig.savefig(p/'products_curve.pdf');plt.close(fig)
