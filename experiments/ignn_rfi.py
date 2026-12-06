@@ -1,6 +1,6 @@
 """Residual-feedback initialization on a frozen, contractive graph implicit layer.
 
-Data preparation follows the CAT-MWBP ogbn-arxiv experiment (daf5f9b).
+Data preparation follows the original training protocol supplied in reproduction/.
 """
 
 from __future__ import annotations
@@ -317,7 +317,7 @@ def main():
     if a.smoke and a.checkpoint is not None:
         p.error("Synthetic smoke uses randomly initialized weights")
     if not a.smoke and a.checkpoint is None:
-        p.error("A trained CAT-MWBP graph model checkpoint is required")
+        p.error("A trained graph model checkpoint is required")
     dev=torch.device(a.device)
     if dev.type=="cuda" and not torch.cuda.is_available():
         p.error("CUDA unavailable")
@@ -339,7 +339,7 @@ def main():
         sha=hashlib.sha256(raw).hexdigest()
         checkpoint_blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\x00"+raw).hexdigest()
         if checkpoint_blob!=CHECKPOINT_BLOBS.get(model_seed) or width!=32 or rho!=0.95:
-            raise RuntimeError("Checkpoint is not one of the three pinned CAT-MWBP models")
+            raise RuntimeError("Checkpoint is not one of the three pinned ogbn-arxiv models")
         x,y,edges,idx,nclasses=real_data(a.data_root,a.trust_ogb_cache)
         if saved["num_features"]!=x.shape[1] or saved["num_classes"]!=nclasses:
             p.error("Checkpoint and dataset dimensions differ")

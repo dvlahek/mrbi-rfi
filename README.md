@@ -28,7 +28,7 @@ python -m experiments.historical_multistart_matched
 python -m experiments.dense_mrbi_reduction
 ```
 
-For experiments on trained equilibrium models, including CIFAR-10, ImageNet and ogbn-arxiv, see [experiment settings and commands](configs/README.md). The MDEQ implementation and pretrained networks are obtained from [TorchDEQ](https://github.com/locuslab/torchdeq). The three graph checkpoints used in the experiments are available at the specified revision of [CAT-MWBP](https://github.com/dvlahek/cat-mwbp). The random-weight MDEQ training experiment does not require pretrained parameters.
+For experiments on trained equilibrium models, including CIFAR-10, ImageNet and ogbn-arxiv, see [experiment settings and commands](configs/README.md). The MDEQ implementation and pretrained networks are obtained from [TorchDEQ](https://github.com/locuslab/torchdeq). The three ogbn-arxiv checkpoints are included in `artifacts/ogbn-arxiv/`. The original training source and its license are included in `reproduction/`. The ogbn-products experiment trains its three models directly from the official OGB data. The random-weight MDEQ training experiment does not require pretrained parameters.
 
 A small graph example can be run on a CPU without downloading the dataset.
 
@@ -41,6 +41,8 @@ python -m experiments.ignn_rfi --smoke --device cpu --out outputs/ignn_smoke --b
 The [results directory](results/) contains selected numerical results reported in the study. At ten evaluations using Anderson acceleration, RFI-cross reduced the mean relative residual over Learned2 by 12.02% on CIFAR-10 and by 7.60% on ImageNet. The comparison uses the same number of implicit-layer evaluations. The matched local correction achieved comparable results.
 
 On ogbn-arxiv, the mean reduction in relative residual over Static-graph at eight evaluations was 30.03%. The two initializers use the same number of fitted coefficients and sparse matrix multiplications at this budget. The mean reduction in online time to a tolerance of 0.001 was 14.30% over Static-graph, excluding calibration. The graph experiments use three trained models on the same transductive graph.
+
+On ogbn-products (2,449,029 nodes; 78,368,928 equilibrium coordinates), the mean paired reduction in relative residual over Static-graph was 10.34% at eight Anderson05 evaluations, with reductions on all three model seeds. The online time to a tolerance of 0.001 was comparable (RFI-graph 0.09% longer using within-model median timings). At budgets 16 and 32 the static control achieved lower residuals. The primary comparisons were fixed before real-data evaluation. See [the protocol](configs/ogbn_products_protocol.md). The complete recorded products outputs and fitted checkpoints are not yet deposited here; the training and evaluation programs are included.
 
 During MDEQ training, RFI-cross reduced the number of solver evaluations by 11.60% relative to zero initialization across five seeds. The reduction in continuation evaluations was 1.53% when calibration was included. The experiment does not establish an improvement in classification accuracy or total training time.
 

@@ -88,12 +88,7 @@ The reported online NFE includes initialization and the independent final residu
 
 ## Implicit graph networks
 
-The graph experiment uses the three width-32, rho=0.95 CAT-MWBP models trained for 200 epochs on ogbn-arxiv. Obtain the checkpoints at the following revision.
-
-```sh
-git clone https://github.com/dvlahek/cat-mwbp.git ../cat-mwbp
-git -C ../cat-mwbp checkout --detach daf5f9b833e876953a5addb0b2179ed816714a75
-```
+The ogbn-arxiv experiment uses three width-32, rho=0.95 models trained for 200 epochs, with checkpoints included in `artifacts/ogbn-arxiv/seed0` through `seed2`. The original training source, original license, training histories and configuration manifests are supplied with the repository. The identifiers below refer to the unchanged checkpoint bytes.
 
 | Training seed | Checkpoint Git blob identifier |
 | --- | --- |
@@ -101,14 +96,14 @@ git -C ../cat-mwbp checkout --detach daf5f9b833e876953a5addb0b2179ed816714a75
 | 1 | `56ef4dd5b1b5605236277a3c21e0fef85f8273e5` |
 | 2 | `971f0afbbd27fc913e48ee2d014f2fc422ce1c63` |
 
-The files are in `revision_results/audit/ignn_arxiv_w32_e200_s0/trained_model.pt` and the corresponding directories for seeds 1 and 2. The program checks the checkpoint identity. OGB downloads ogbn-arxiv to the specified data directory if needed. The trust flag should be used only with a trusted official OGB dataset cache. The architecture is a controlled contractive graph equilibrium model, not the original IGNN-Solver implementation.
+The files are in `artifacts/ogbn-arxiv/seed0/trained_model.pt` and the corresponding directories for seeds 1 and 2. The program checks the checkpoint identity. OGB downloads ogbn-arxiv to the specified data directory if needed. The trust flag should be used only with a trusted official OGB dataset cache. The architecture is a controlled contractive graph equilibrium model, not the original IGNN-Solver implementation.
 
 The correction is fitted on the independently normalized training-induced graph (90,941 nodes), with reference residual tolerance 1e-6 and cap 700. No validation or test labels are used for fitting. The full graph comprises 169,343 nodes, with 5,418,976 equilibrium coordinates. Both Picard and guarded Anderson05 are evaluated at budgets 4, 8, 16 and 32. The time-to-target comparisons use relative tolerances 0.01 and 0.001, with cap 80. The evaluation counts include initialization and the final check. Additional sparse adjacency multiplications and calibration are reported separately.
 
 ```sh
 for s in 0 1 2; do
   python -m experiments.ignn_rfi \
-    --checkpoint "../cat-mwbp/revision_results/audit/ignn_arxiv_w32_e200_s${s}/trained_model.pt" \
+    --checkpoint "artifacts/ogbn-arxiv/seed${s}/trained_model.pt" \
     --data-root data/ogb --out "outputs/ignn_test_s${s}" \
     --device cuda --trust-ogb-cache --budgets 4 8 16 32 \
     --repeats 3 --seed "$s" --evaluate-test
@@ -116,6 +111,20 @@ done
 ```
 
 These are the final test-label settings. The preceding development runs used validation labels, one timing repeat and the same four budgets. The budget of eight evaluations with Anderson05 and the tolerance of 0.001 were selected from development before the test-label evaluation. The numerical residual is evaluated on the same full graph in both cases. The timings are synchronized, and the three repetitions do not constitute independent models.
+
+## ogbn-products
+
+The second-graph experiment uses the [fixed protocol](ogbn_products_protocol.md). It requires a CUDA-enabled PyTorch environment and the official OGB dataset. Width 32, rho 0.95, 20 epochs, seeds 0–2. The program automatically trains from scratch and fits the initializers without requiring any external model checkpoint. The reported runs used NVIDIA GB10 with the NVIDIA PyTorch 26.03 container. Use fresh output directories.
+
+```sh
+python -m pip install -r requirements-products.txt
+python -m pytest -q tests/test_ignn_products.py tests/test_ignn_rfi.py
+python -m experiments.ignn_products --mode smoke --device cpu --out outputs/products_smoke
+python -m experiments.ignn_products --mode preflight --device cuda --trust-ogb-cache --out outputs/products_preflight
+bash scripts/run_products_full.sh
+```
+
+The trust flag is only for the official OGB cache in a trusted directory. Full runs retain all six initializers, both solvers, four fixed budgets and two target tolerances with three timing repeats. The primary comparison is Anderson05 at eight evaluations and time to relative tolerance 0.001. Aggregate timing within each model by the median of the three repeats. Report paired percentage reductions across the three models; do not treat repetitions or individual nodes as independent model samples. The original products output artifacts are pending deposit.
 
 ## MDEQ training
 
