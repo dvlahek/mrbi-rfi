@@ -1,0 +1,2 @@
+# Install the hardware-appropriate torch/torchvision first (CUDA builds for GPU).
+-r requirements.txt
