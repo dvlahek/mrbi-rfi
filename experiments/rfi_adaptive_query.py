@@ -189,7 +189,7 @@ def main():
                         correct=int(pred[k]==labels[k]),init_calls=2,fixed_calls=PRIMARY,final_abs=float(fa[k]),
                         final_rr=float(fr[k]),fixed_seconds=fs,target_calls=n,target_seconds=ts,
                         target_first_hit=int(hit[k]),target_rr=float(tr[k]),target_success=int(tr[k]<=TARGET),
-                        reference_rr=float(rr[k]),reference_calls=calls,reference_eligible=int(valid[k]),eligible=int(v),
+                        reference_rr=float(rr[k]),reference_calls=calls,diagnostic_common_calls=1,diagnostic_arm_calls=1,reference_eligible=int(valid[k]),eligible=int(v),
                         initial_rr=float(g["initial_rr"][k]))
                     for key in ("delta_sq","error_sq","state_error_ratio","correction_norm_ratio","cosine","gain","gain_identity_error"):
                         row[key]=float(g[key][k]) if v else None
@@ -211,6 +211,25 @@ def main():
         primary_gate=bool(a.mode=="full" and primary["reduction_pct"]>=5 and primary["ci_low"] is not None and primary["ci_low"]>0),
         mechanism_gate=bool(a.mode=="full" and primary["common_eligible"]/len(ids)>=.8 and primary["state_mse_reduction_pct"] is not None and primary["state_mse_reduction_pct"]>0),
         original_gpu_matches=bool(meta["gpu"] and meta["gpu"]==old["predictor_gpu"]==old["feedback_gpu"]))
+    # Conservative practical criterion: all prespecified learned alternatives,
+    # not a favorable comparator selected after observing outcomes.
+    by_method={row["method"]:row for row in summary}
+    r=by_method["adaptive_residual"]
+    learned=[m for m in METHODS if m not in ("adaptive_residual","picard","half")]
+    practical=[]
+    for m in learned:
+        b=by_method[m]
+        practical.append(dict(method="adaptive_residual",comparator=m,
+            target_success_delta=r["target_success"]-b["target_success"],
+            target_online_seconds_delta=r["mean_target_batch_seconds"]-b["mean_target_batch_seconds"],
+            total_seconds_delta=r["projected_total_seconds"]-b["projected_total_seconds"],
+            total_map_sample_calls_delta=r["projected_total_map_sample_calls"]-b["projected_total_map_sample_calls"],
+            matched_or_better_success=bool(r["target_success"]>=b["target_success"]),
+            lower_projected_time=bool(r["projected_total_seconds"]<b["projected_total_seconds"])))
+    write_csv(a.out/"practical_comparisons.csv",practical)
+    meta["practical_screen"]=bool(a.mode=="full" and all(x["matched_or_better_success"] and x["lower_projected_time"] for x in practical))
+    meta["practical_gate"]=bool(meta["practical_screen"] and meta["original_gpu_matches"])
+    meta["practical_gate_note"]="Projected 50k-image horizon; GPU-name match is necessary, not sufficient for controlled hardware timing."
     write_json(a.out/"config.json",meta)
     print("RFI_ADAPTIVE_QUERY_COMPLETED",len(ids),json.dumps(primary),flush=True)
 
