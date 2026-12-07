@@ -168,20 +168,23 @@ def run_group(task):
                              cap_J=cj if method=="multistart_FJ" else None,**stats[method]))
     return rows
 
-def summarize(rows):
+def summarize(rows,by_seed=False):
     groups={}
     for r in rows:
         groups.setdefault((r["dataset"],r["seed"],r["sample"]),{})[r["method"]]=r
     out=[]
-    for name in sorted({r["dataset"] for r in rows})+["ALL"]:
-        cases=[v for k,v in groups.items() if name=="ALL" or k[0]==name]
+    for name,seed in (sorted({(r["dataset"],r["seed"]) for r in rows}) if by_seed else [(name,None) for name in sorted({r["dataset"] for r in rows})+["ALL"]]):
+        cases=[v for k,v in groups.items() if (name=="ALL" or k[0]==name) and (seed is None or k[1]==seed)]
         for method in METHODS:
             a=[v[method] for v in cases]
             b=[v["zero"] for v in cases]
             rescue=sum(x["success"] and not y["success"] for x,y in zip(a,b))
             hurt=sum(y["success"] and not x["success"] for x,y in zip(a,b))
-            out.append(dict(dataset=name,method=method,n=len(a),success=np.mean([v["success"] for v in a]),
+            out.append(dict(dataset=name,seed=seed,method=method,n=len(a),success=np.mean([v["success"] for v in a]),
+                reported_success=(np.mean([v["historical_success"] for v in a]) if all(v["historical_success"] is not None for v in a) else None),
                 rescue=rescue,hurt=hurt,net_pp=100*(rescue-hurt)/len(a),
+                hybrid_wins=sum(x["success"] and not v["hybrid"]["success"] for x,v in zip(a,cases)),
+                hybrid_losses=sum(v["hybrid"]["success"] and not x["success"] for x,v in zip(a,cases)),
                 mean_F=np.mean([v["total_F"] for v in a]),mean_J=np.mean([v["total_J"] for v in a]),
                 mean_seconds=np.mean([v["seconds"] for v in a]),
                 trigger_rate=np.mean([v["trigger"] not in ("none","not_applicable") for v in a])))
@@ -231,7 +234,12 @@ def main():
             print(f"{task[0]} seed={task[1]} rows={len(all_rows)}",flush=True)
     expected=(800 if a.mode=="full" else 4)*len(METHODS)
     if len(all_rows)!=expected:raise RuntimeError("Incomplete evaluation")
+    keys={(r["dataset"],r["seed"],r["sample"],r["method"]) for r in all_rows}
+    if len(keys)!=expected:raise RuntimeError("Duplicate case/method rows")
+    if any(abs(r["spectral_radius"]-RADIUS)>1e-10 for r in all_rows):raise RuntimeError("Radius mismatch")
+    if any((r["cap_F"] is not None and r["total_F"]>r["cap_F"]) or (r["cap_J"] is not None and r["total_J"]>r["cap_J"]) for r in all_rows):raise RuntimeError("Resource cap exceeded")
     write_csv(a.out/"summary.csv",summarize(all_rows))
+    write_csv(a.out/"summary_by_seed.csv",summarize(all_rows,by_seed=True))
     meta.update(completed=True,rows=len(all_rows),cases=len(all_rows)//len(METHODS))
     save()
     print("MRBI_EXTREME_COMPLETED",meta["cases"],flush=True)
