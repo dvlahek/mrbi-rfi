@@ -28,6 +28,8 @@ def hashes(p):
 @torch.no_grad()
 def diagnose(model,x,S,rho,coefs,cohort,seed,dataset,provenance):
     f=GraphMap(model,x,S,rho)
+    if S.dtype != f.drive.dtype or S.device != f.drive.device:
+        raise RuntimeError(f"Graph operator/state mismatch: S={S.dtype}/{S.device}, state={f.drive.dtype}/{f.drive.device}")
     ref,rr,ar=solve(f,f.zero,"picard",REFERENCE_CAP,REFERENCE_TOL)
     if rr>REFERENCE_TOL:
         raise RuntimeError(f"Reference gate failed: {cohort} {rr}")
@@ -96,8 +98,8 @@ def main():
         width,rho=8,.95
         train=idx["train"]
         x=((x-x[train].mean(0))/x[train].std(0).clamp_min(1e-6)).clamp(-10,10)
-        S=make_normalized_graph(edges,len(x),"csr").to(dev)
-        St=make_normalized_graph(induced_edges(edges,len(x),train),len(train),"csr").to(dev)
+        S=make_normalized_graph(edges,len(x),"csr").to(dtype=torch.float32,device=dev)
+        St=make_normalized_graph(induced_edges(edges,len(x),train),len(train),"csr").to(dtype=torch.float32,device=dev)
         xt=x[train].to(dev);x=x.to(dev)
         model=GraphClassifier(x.shape[1],width,classes).to(dev).eval()
         provenance="synthetic"
@@ -123,8 +125,8 @@ def main():
             x,_,edges,idx,classes=real_data(a.data_root,True)
             train=idx["train"]
             x=((x-x[train].mean(0,keepdim=True))/x[train].std(0,keepdim=True).clamp_min(1e-6)).clamp(-10,10)
-            S=make_normalized_graph(edges,len(x),"csr").to(dev)
-            St=make_normalized_graph(induced_edges(edges,len(x),train),len(train),"csr").to(dev)
+            S=make_normalized_graph(edges,len(x),"csr").to(dtype=torch.float32,device=dev)
+            St=make_normalized_graph(induced_edges(edges,len(x),train),len(train),"csr").to(dtype=torch.float32,device=dev)
             xt=x[train].to(dev);x=x.to(dev)
         model=GraphClassifier(x.shape[1],width,classes).to(dev).eval()
         model.load_state_dict(saved["state_dict"],strict=True)
