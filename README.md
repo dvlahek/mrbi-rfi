@@ -5,7 +5,7 @@ Faculty of Organization and Informatics, University of Zagreb, Croatia
 
 This repository accompanies the study *Initialization as Inference Design in Implicit Equilibrium Models via Multiscale Residual Localization and Feedback*.
 
-MRBI determines a candidate initial state by minimizing a multiscale residual objective. RFI estimates the correction of a learned initial state from its residual. The latter requires two evaluations of the implicit layer, after which the numerical solver is applied without changing its update rule.
+MRBI constructs candidate initial states from residual information without reference equilibria or initializer training. Its hybrid strategy invokes candidate construction selectively. RFI avoids the cost of online candidate optimization by fitting a residual correction operator to reference equilibria before inference. Given the fitted coefficients, RFI requires two evaluations of the implicit layer for initialization and leaves the solver update rule unchanged.
 
 The implementations of MRBI are in `original/code02/mrbi.py` and `mrbi/v1_1.py`. The latter corrects the continuation schedule. The RFI implementation for image equilibrium models is in `experiments/mdeq_feedback.py`. The graph experiments are in `experiments/ignn_rfi.py` and `experiments/ignn_products.py`, and the training experiments are in `experiments/mdeq_training.py` and `experiments/mdeq_warmup_training.py`. The same numerical solver is used within each initialization comparison, except for the adapted learned-solver comparisons.
 
@@ -30,6 +30,8 @@ python -m experiments.dense_mrbi_reduction
 
 For experiments on trained equilibrium models, including CIFAR-10, ImageNet and ogbn-arxiv, see [experiment settings and commands](configs/README.md). The MDEQ implementation and pretrained networks are obtained from [TorchDEQ](https://github.com/locuslab/torchdeq). The three ogbn-arxiv checkpoints are included in `artifacts/ogbn-arxiv/`. The original training source and its license are included in `reproduction/`. The ogbn-products experiment trains its three models directly from the official OGB data. The random-weight MDEQ training experiment does not require pretrained parameters.
 
+The fixed-budget CIFAR-10 multistart comparison is documented in [README_MULTISTART.md](README_MULTISTART.md) and its [locked protocol](configs/mdeq_multistart_protocol.md). The [aggregate results and original run configuration](results/mdeq_multistart/) and [summary reconstruction script](results/summarize_multistart.py) are included. The raw evaluation records are supplied in the supplementary numerical-data package. Both sequential multistart variants yielded higher mean relative residuals than a single zero-initialized solve at all five tested budgets. This does not establish superiority over adaptive or parallel restart policies.
+
 A small graph example can be run on a CPU without downloading the dataset.
 
 ```sh
@@ -50,7 +52,7 @@ During MDEQ training, RFI-cross reduced the number of solver evaluations by 11.6
 python results/summary.py
 ```
 
-For the image inference experiments, the CSV files contain aggregate values, not individual predictions or residual observations. Both graph experiments include the complete final graph-level evaluation records; the random-weight training experiment includes the recorded per-epoch summaries. The original fitted MDEQ initializer and controller tensors and their output configurations are not included. The confirmation scripts retain their SHA-256 checks for these artifacts. See [settings](configs/README.md) for the required files. The graph and training programs estimate their own correction coefficients, and the released summaries can be inspected without downloading the models.
+For the image inference experiments, the public CSV files contain aggregate values, not individual predictions or residual observations. The supplemental CIFAR-10 multistart experiment includes the original per-image and raw evaluation records in the separate numerical-data package. Both graph experiments include the complete final graph-level evaluation records; the random-weight training experiment includes the recorded per-epoch summaries. The original fitted MDEQ initializer and controller tensors and their output configurations are not included. The confirmation scripts retain their SHA-256 checks for these artifacts. See [settings](configs/README.md) for the required files. The graph and training programs estimate their own correction coefficients, and the released summaries can be inspected without downloading the models.
 
 ## License
 
