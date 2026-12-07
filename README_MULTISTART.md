@@ -1,6 +1,6 @@
 # CIFAR-10 MDEQ multistart supplement
 
-A separate experiment, no changes to the main paper or existing algorithms. See [fixed protocol](configs/mdeq_multistart_protocol.md).
+Supplementary fixed-budget comparison on the frozen pretrained CIFAR-10 MDEQ. See [fixed protocol](configs/mdeq_multistart_protocol.md).
 
 Use the existing MRBI/RFI repository checkout and original experiment artifacts. Install PyTorch/torchvision for the local hardware, then `python -m pip install -r requirements-multistart.txt`. The CPU synthetic tests do not need upstream weights, data or a GPU:
 
@@ -19,4 +19,4 @@ bash scripts/run_multistart.sh full --device cuda
 
 Override paths with environment variables `TORCHDEQ_ROOT`, `MDEQ_CHECKPOINT`, `MDEQ_PREDICTORS`, `MDEQ_FEEDBACK`, `MULTISTART_OUT`, and (for the full run) `MULTISTART_PREFLIGHT`. `--data /path/to/cifar10` sets the dataset cache. On DGX Spark use its existing CUDA-enabled PyTorch container and do not replace its torch build. On a CPU machine use `--device cpu` for preflight if necessary. Full run has fixed batch 8 and 1,000 test images. Use new output directories; preserve failed runs. No GitHub Actions.
 
-Send back the entire `outputs/mdeq_multistart_full` directory including `config.json`, `eval.csv`, `calibration.csv`, `summary.csv`, `comparisons.csv`, `per_image.csv` and both figure formats. The summary script can be rerun on an ordinary CPU after copying the outputs. The preflight uses only training images. The protocol is fixed before the new real-data experiments; no results are assumed.
+The full run writes `config.json`, `eval.csv`, `calibration.csv`, `summary.csv`, `comparisons.csv`, `per_image.csv` and both figure formats. The summary script can be rerun on an ordinary CPU after copying the outputs. The preflight uses only training images. The protocol was fixed before real-data evaluation. The recorded aggregate results and run configuration are in [results/mdeq_multistart](results/mdeq_multistart/). Complete raw and per-image evaluation records accompany the supplementary numerical-data package.
