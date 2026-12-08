@@ -1,0 +1,4 @@
+method,comparator,n,reduction_pct,ci_low,ci_high,wins,losses,ties,common_eligible,state_mse_reduction_pct,state_wins,state_losses
+adaptive_residual_local,static_residual_local,512,10.160263596695918,9.8148627713742,10.509826458424573,510,2,0,509,16.753829362817186,509,0
+adaptive_residual_local,learned2,512,6.813561421407977,6.501017031908761,7.1297793828324165,500,12,0,509,9.37961543147715,506,3
+static_residual_local,learned2,512,-3.725191445647269,-3.888346207534188,-3.5676242111683725,7,505,0,509,-8.85832210045978,0,509

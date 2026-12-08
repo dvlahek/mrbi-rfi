@@ -1,0 +1,92 @@
+{
+  "seed1_late_coefficients.pt": {
+    "sha256": "3692ae753de4e954c91ba175a5ee08042aeddeea5c60e65139e33b2623524f7e",
+    "predictor": 87520,
+    "learned2": 174560,
+    "correction": {
+      "static_residual_local": 87040,
+      "adaptive_residual_local": 87040
+    }
+  },
+  "seed1_warmup_coefficients.pt": {
+    "sha256": "e29a55de3f30c7aeabd93aa44c31862363cb68717659733e9b6cd4c9441ed98f",
+    "predictor": 87520,
+    "learned2": 174560,
+    "correction": {
+      "static_residual_local": 87040,
+      "adaptive_residual_local": 87040
+    }
+  },
+  "seed2_late_coefficients.pt": {
+    "sha256": "d7bb76d21906edc74c942300c6f57a8b6e6f31c5c9c92e68724396ee4ee06688",
+    "predictor": 87520,
+    "learned2": 174560,
+    "correction": {
+      "static_residual_local": 87040,
+      "adaptive_residual_local": 87040
+    }
+  },
+  "seed2_warmup_coefficients.pt": {
+    "sha256": "564890758e82d084702ed1fa53835c6beff4b99b05ace2d17c521994e66c1f32",
+    "predictor": 87520,
+    "learned2": 174560,
+    "correction": {
+      "static_residual_local": 87040,
+      "adaptive_residual_local": 87040
+    }
+  },
+  "seed3_late_coefficients.pt": {
+    "sha256": "b53da6a961f6b6c4c1a057d22e69d10b36bae3d8abc70b664def58d36d6067b1",
+    "predictor": 87520,
+    "learned2": 174560,
+    "correction": {
+      "static_residual_local": 87040,
+      "adaptive_residual_local": 87040
+    }
+  },
+  "seed3_warmup_coefficients.pt": {
+    "sha256": "1fc62345c764e55f4a4ed999547696058335bd68cf358932d31b15db73c05f06",
+    "predictor": 87520,
+    "learned2": 174560,
+    "correction": {
+      "static_residual_local": 87040,
+      "adaptive_residual_local": 87040
+    }
+  },
+  "seed4_late_coefficients.pt": {
+    "sha256": "ae4b5d8df45d98d530f5ac0d4d11277bd5f3e065cde42d4d27d45bf84bfe4530",
+    "predictor": 87520,
+    "learned2": 174560,
+    "correction": {
+      "static_residual_local": 87040,
+      "adaptive_residual_local": 87040
+    }
+  },
+  "seed4_warmup_coefficients.pt": {
+    "sha256": "73b0a87fc084505c13f99e9f0a9c73c8b26c62b134c2e356fe9dcc61c8cab265",
+    "predictor": 87520,
+    "learned2": 174560,
+    "correction": {
+      "static_residual_local": 87040,
+      "adaptive_residual_local": 87040
+    }
+  },
+  "seed5_late_coefficients.pt": {
+    "sha256": "512841151daffb42e023af280f4dfc8b741d19e05b2de5ef147ac2c7bedaf4f2",
+    "predictor": 87520,
+    "learned2": 174560,
+    "correction": {
+      "static_residual_local": 87040,
+      "adaptive_residual_local": 87040
+    }
+  },
+  "seed5_warmup_coefficients.pt": {
+    "sha256": "0c5402794b051bacb364a74a8182fe4e7b584c61b584fb44d8bf4864002a5982",
+    "predictor": 87520,
+    "learned2": 174560,
+    "correction": {
+      "static_residual_local": 87040,
+      "adaptive_residual_local": 87040
+    }
+  }
+}

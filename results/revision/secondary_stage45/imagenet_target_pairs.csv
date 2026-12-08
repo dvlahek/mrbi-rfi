@@ -1,0 +1,2 @@
+n,both_success,rfi_only,learned2_only,both_fail,success_delta_pp,ci_low,ci_high,relative_failure_reduction_pct,rfi_nfe,learned2_nfe
+512,467,16,1,28,2.9296875,1.3671875,4.4921875,34.09090909090909,30.265625,31.203125

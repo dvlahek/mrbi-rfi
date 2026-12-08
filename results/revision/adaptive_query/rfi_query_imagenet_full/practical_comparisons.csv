@@ -1,0 +1,9 @@
+method,comparator,target_success_delta,target_online_seconds_delta,total_seconds_delta,total_map_sample_calls_delta,matched_or_better_success,lower_projected_time
+adaptive_residual,static_map,0.029296875,-0.0003908207090717042,-10.006475228015915,-51367.1875,True,True
+adaptive_residual,static_residual,0.025390625,-0.0005189281223465514,-12.964570560219727,-49804.6875,True,True
+adaptive_residual,adaptive_map,0.005859375,0.008741991794522619,218.56007496194798,-3320.3125,True,False
+adaptive_residual,matched_local_refit,0.01171875,0.008459587107608968,211.56978458773665,-7421.875,True,False
+adaptive_residual,diagonal,0.03125,-0.003775567190587026,-93.07248826477371,-61132.8125,True,True
+adaptive_residual,scalar,0.021484375,0.001072159759587521,28.19823888861356,-58007.8125,True,False
+adaptive_residual,learned2,0.029296875,0.000609769139373384,184.33393658370915,-15131.0,True,False
+adaptive_residual,static_cross,0.025390625,-0.011287352734598244,-315.1862329656469,-45373.1875,True,True

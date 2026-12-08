@@ -1,0 +1,11 @@
+dataset,method_or_shared_fit,total_nfe,seconds,seconds_rounded,scope
+CIFAR-10,Zero,0,0.0,0.0,none
+CIFAR-10,Learned2,21504,23.93860479997238,23.94,predictor
+CIFAR-10,RFI-cross,43264,45.02521309995791,45.03,predictor + shared feedback fit
+CIFAR-10,RFI-local*,43008,50.86703589995159,50.87,predictor + matched-local fit
+CIFAR-10,Scalar,43008,49.30922709997238,49.31,predictor + scalar fit
+CIFAR-10,Conv. / HyperDEQ-adapt.,340992,1163.6752642000793,1163.68,shared training run
+ImageNet,Zero,0,0.0,0.0,none
+ImageNet,Learned2,31744,174.6660124999471,174.67,predictor
+ImageNet,RFI-cross,63744,376.7581352000124,376.76,predictor + shared feedback fit
+ImageNet,RFI-local*,63488,366.8108210999053,366.81,predictor + matched-local fit

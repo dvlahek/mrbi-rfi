@@ -1,0 +1,13 @@
+family,scale,eligible_inputs,zero_success_percent,learned2_success_percent,feedback_success_percent
+Gaussian,0.3,160,100.0,100.0,100.0
+Gaussian,0.7,160,100.0,100.0,100.0
+Gaussian,1.0,160,96.875,99.375,99.375
+Gaussian,1.6,160,65.0,93.75,95.0
+Orthogonal,0.3,160,100.0,100.0,100.0
+Orthogonal,0.7,160,100.0,100.0,100.0
+Orthogonal,1.0,160,100.0,100.0,100.0
+Orthogonal,1.6,160,88.75,89.375,90.0
+GOE,0.3,160,100.0,100.0,100.0
+GOE,0.7,128,70.3125,94.53125,96.875
+GOE,1.0,64,29.6875,65.625,71.875
+GOE,1.6,64,50.0,70.3125,67.1875

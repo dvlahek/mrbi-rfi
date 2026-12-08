@@ -1,0 +1,17 @@
+solver,target_relative,method,image_success_percent
+anderson05,0.01,zero,100.0
+anderson05,0.01,learned2,100.0
+anderson05,0.01,matched_local,100.0
+anderson05,0.01,feedback_cross,100.0
+anderson05,0.001,zero,96.875
+anderson05,0.001,learned2,96.875
+anderson05,0.001,matched_local,96.875
+anderson05,0.001,feedback_cross,96.875
+broyden,0.01,zero,99.21875
+broyden,0.01,learned2,99.21875
+broyden,0.01,matched_local,99.21875
+broyden,0.01,feedback_cross,99.21875
+broyden,0.001,zero,96.09375
+broyden,0.001,learned2,96.484375
+broyden,0.001,matched_local,96.484375
+broyden,0.001,feedback_cross,96.09375

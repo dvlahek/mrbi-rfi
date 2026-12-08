@@ -1,0 +1,28 @@
+{
+  "complete_full": true,
+  "stale_advantage_values": [
+    36.01377977303083,
+    45.485150013509724,
+    25.492022874974964,
+    32.08061390504739,
+    40.79732337222728
+  ],
+  "fresh_advantage_values": [
+    29.71256164524737,
+    34.28265170358081,
+    32.183631329832664,
+    31.075509021627788,
+    35.80575047051548
+  ],
+  "aging_values": [
+    0.0939253453499258,
+    0.1868898024821296,
+    -0.09410260353552752,
+    0.014690068417074764,
+    0.08094688131750605
+  ],
+  "stale_advantage_gate": true,
+  "fresh_generalization_gate": true,
+  "persistence_gate": true,
+  "positive_persistence_claim": true
+}

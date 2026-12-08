@@ -1,0 +1,12 @@
+ImageNet mean NFE, success, top1, top5, train s, total s:
+                         mean_solve_calls  train_target_success      top1      top5  train_seconds  total_seconds
+method                                                                                                           
+adaptive_residual_local           28.0780               0.88125  0.686523  0.890625     123.897074     145.413807
+learned2                          28.5115               0.85975  0.693359  0.889648     125.838434     147.334497
+zero                              30.4365               0.72400  0.687500  0.885742     133.892431     133.892431
+RFI vs zero: NFE reduction, time reduction, total time reduction 7.748919882378058 7.465214263893993 -8.604949392420934
+RFI vs Learned2: NFE reduction, total time reduction 1.520439121056394 1.303626083596654
+cifar10 median stale advantages {'learned2': 16.21107818811748, 'static_residual_local': 30.355490113745176} static aging positives 3 of 5
+cifar100 median stale advantages {'learned2': 14.193669391047258, 'static_residual_local': 13.35118362815284} static aging positives 1 of 3
+ogbn-arxiv median stale advantages {'learned2': -2.3973885791629623, 'static_residual_local': 22.842834863414485} static aging positives 0 of 3
+Recomputed 840 paired contrasts; source hashes and training/validation arithmetic checked. PASS

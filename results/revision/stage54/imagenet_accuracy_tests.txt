@@ -1,0 +1,8 @@
+seed1 zero correct 2 3 p=1.000000
+seed1 zero correct5 5 1 p=0.218750
+seed1 learned2 correct 1 4 p=0.375000
+seed1 learned2 correct5 3 2 p=1.000000
+seed2 zero correct 3 3 p=1.000000
+seed2 zero correct5 1 0 p=1.000000
+seed2 learned2 correct 1 5 p=0.218750
+seed2 learned2 correct5 0 0 p=1.000000

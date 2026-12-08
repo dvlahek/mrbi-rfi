@@ -1,0 +1,3 @@
+dataset,adaptive_total_seconds,learned2_total_seconds,break_even_images
+cifar10,903.3772858463452,905.9773547781368,45618.39260337311
+imagenet,7945.263259638043,7760.929323054333,
