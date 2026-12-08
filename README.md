@@ -38,6 +38,10 @@ A small graph example can be run on a CPU without downloading the dataset.
 python -m experiments.ignn_rfi --smoke --device cpu --out outputs/ignn_smoke --budgets 4 8 --repeats 1
 ```
 
+## Additional experiments
+
+The MRBI gradient and guided-restart experiments, controlled RFI comparisons, directional analysis, calibration reuse and ImageNet fine-tuning are available directly on `main`. See [reproduction notes](REPRODUCIBILITY.md) for the corresponding runners and protocols.
+
 ## Results
 
 The [results directory](results/) contains selected numerical results reported in the study. At ten evaluations using Anderson acceleration, RFI-cross reduced the mean relative residual over Learned2 by 12.02% on CIFAR-10 and by 7.60% on ImageNet. The comparison uses the same number of implicit-layer evaluations. Against Static-cross, which also matches the number of fitted coefficients, the reductions were 9.52% and 6.93%, respectively. The matched local correction achieved comparable results.
