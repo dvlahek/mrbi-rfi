@@ -104,6 +104,58 @@ def perturbations(model,base,anchor,fit_data,fit_ids,test,ids,reset,broyden,devi
     if rows:analyze(rows,[],P.LOCAL[1],(P.LOCAL[0],"learned2"),d)
     return not fail
 
+@torch.no_grad()
+def standalone_fit(model,fit_data,fit_ids,reset,broyden,device,iters,method):
+    from experiments.mdeq_learned import Ridge,predict
+    from experiments.mdeq_feedback import Correction
+    from experiments.mdeq_headroom import reference_state
+    banks=[Ridge() for _ in range(model.num_branches)]
+    cache=[];n=good=calls=0
+    sync(device);start=time.perf_counter()
+    for x,_ in dl(fit_data,fit_ids):
+        x=x.to(device)
+        ref,ar,rr,nref=reference_state(model,x,reset,broyden,iters)
+        valid=torch.isfinite(ref).all(dim=1)&torch.isfinite(ar)&torch.isfinite(rr)&(rr<=1e-3)
+        f=Map(model,x,reset);s=f(f.zero)
+        t=f(s) if method in ("learned2",P.LOCAL[0]) else None
+        if bool(valid.any()):
+            for j,(u,v) in enumerate(zip(f.unpack(s),f.unpack(ref))):
+                parts=[u[valid]]
+                if method=="learned2":parts.append(f.unpack(t)[j][valid])
+                banks[j].add(parts,v[valid])
+        if method!="learned2":cache.append((x.cpu(),s.cpu(),None if t is None else t.cpu(),ref.cpu(),valid.cpu()))
+        n+=len(x);good+=int(valid.sum());calls+=(nref+f.calls)*len(x)
+    if good<.8*n:raise RuntimeError("Standalone calibration reference coverage below 80%")
+    coef=[b.finish(device,P.RIDGE) for b in banks]
+    correction=[]
+    if method!="learned2":
+        banks=[Correction() for _ in coef]
+        for x,s,t,ref,valid in cache:
+            x,s,ref,valid=(v.to(device) for v in (x,s,ref,valid))
+            f=Map(model,x,reset)
+            h=f.pack([predict([u],w) for u,w in zip(f.unpack(s),coef)])
+            r=t.to(device)-s if method==P.LOCAL[0] else f(h)-h
+            if bool(valid.any()):
+                for j,(u,v) in enumerate(zip(f.unpack(r),f.unpack(ref-h))):
+                    banks[j].add([u[valid]],v[valid])
+            calls+=f.calls*len(x)
+        correction=[b.finish(device,P.RIDGE) for b in banks]
+    sync(device)
+    return coef+correction,dict(method=method,fit_seconds=time.perf_counter()-start,fit_map_sample_calls=calls,eligible=good,samples=n)
+
+def calibration_timing(model,fit_data,fit_ids,reset,broyden,device,iters,fresh,seed,out):
+    reference={"learned2":fresh[0]["learned2"]}
+    reference.update({m:fresh[0]["learned1"]+fresh[1][m] for m in P.LOCAL})
+    for rep in range(3):
+        methods=list(P.METHODS);random.Random(42161+100*seed+rep).shuffle(methods)
+        for pos,m in enumerate(methods):
+            w,r=standalone_fit(model,fit_data,fit_ids,reset,broyden,device,iters,m)
+            v=reference[m]
+            if len(w)!=len(v) or any(x.shape!=y.shape for x,y in zip(w,v)):raise RuntimeError("Standalone coefficient shape mismatch")
+            n=sum(float((x-y).double().square().sum()) for x,y in zip(w,v))
+            d=sum(float(y.double().square().sum()) for y in v)
+            P.append_rows(out/"calibration_timing.csv",[dict(repeat=rep,order=pos,relative_coefficient_difference=(n/max(d,1e-30))**.5,**r)])
+
 def run_seed(a,seed,train,fit_data,test,fit_ids,ids,device):
     out=a.out/f"seed{seed}";out.mkdir()
     pre=a.mode=="preflight";torch.manual_seed(seed)
@@ -168,6 +220,7 @@ def run_seed(a,seed,train,fit_data,test,fit_ids,ids,device):
         P.append_rows(out/"eval.csv",r);rows.extend(r)
         if ep==3:
             td=out/"timing";td.mkdir()
+            calibration_timing(model,fit_data,fit_ids,reset,broyden,device,iters,fresh,seed,td)
             for rep in range(3):
                 rr=eval_rows(model,test,ids[:128],reset,broyden,device,seed,stage,fresh,anchor,td,order_seed=100000*(rep+1))
                 for v in rr:v["repeat"]=rep
