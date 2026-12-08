@@ -174,7 +174,12 @@ def run_seed(a,seed,train,fit_data,test,fit_ids,ids,device):
                 P.append_rows(td/"eval.csv",rr)
     contrasts=analyze(rows,cal,P.LOCAL[1],(P.LOCAL[0],"learned2"),out)
     if not a.no_perturbations:
-        meta["perturbations_complete"]=perturbations(model,base,anchor,fit_data,fit_ids,test,ids,reset,broyden,device,seed,a,out)
+        if a.dataset=="imagenet" and seed!=1:
+            meta["perturbations_complete"]=True
+            meta["perturbation_status"]="shared pinned anchor: evaluated once in seed1"
+        else:
+            meta["perturbations_complete"]=perturbations(model,base,anchor,fit_data,fit_ids,test,ids,reset,broyden,device,seed,a,out)
+            meta["perturbation_status"]="evaluated"
     else:meta["perturbations_complete"]=None
     meta.update(completed=True,actual_trajectory_complete=train is not None)
     write_json(out/"config.json",meta)
