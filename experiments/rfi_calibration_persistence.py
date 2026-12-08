@@ -56,14 +56,14 @@ def loader(data,ids):
     return DataLoader(Subset(data,ids),batch_size=BATCH,shuffle=False,num_workers=0)
 
 @torch.no_grad()
-def fit(model,dl,reset,broyden,device):
+def fit(model,dl,reset,broyden,device,iterations=80):
     a=[Ridge() for _ in range(model.num_branches)]
     b=[Ridge() for _ in a]
     cache=[];n=good=refs=0
     sync(device);start=time.perf_counter()
     for x,_ in dl:
         x=x.to(device)
-        ref,ar,rr,calls=reference_state(model,x,reset,broyden,80)
+        ref,ar,rr,calls=reference_state(model,x,reset,broyden,iterations)
         valid=torch.isfinite(ref).all(dim=1)&torch.isfinite(ar)&torch.isfinite(rr)&(rr<=1e-3)
         f=Map(model,x,reset);s=f(f.zero);t=f(s)
         if f.calls!=2:raise RuntimeError("Calibration first pass count")
@@ -100,13 +100,13 @@ def initial(f,m,weights):
     return init(f,m,*weights)
 
 @torch.no_grad()
-def evaluate(model,dl,ids,reset,broyden,device,seed,stage,fresh,stale,out):
+def evaluate(model,dl,ids,reset,broyden,device,seed,stage,fresh,stale,out,order_seed=0):
     arms=[("zero","none",None)]+[(m,"fresh",fresh) for m in METHODS]
     if stale is not None:arms += [(m,"stale",stale) for m in METHODS]
     rows=[]
     for bi,(x,y) in enumerate(dl):
         x,y=x.to(device),y.to(device)
-        order=arms.copy();random.Random(92813+seed*10000+bi).shuffle(order)
+        order=arms.copy();random.Random(92813+seed*10000+bi+order_seed).shuffle(order)
         for m,age,weights in order:
             sync(device);t=time.perf_counter()
             f=Map(model,x,reset);z=initial(f,m,weights);ic=f.calls
