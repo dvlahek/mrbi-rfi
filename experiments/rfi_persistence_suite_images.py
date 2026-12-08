@@ -274,6 +274,7 @@ def main():
     p.add_argument("--imagenet-checkpoint",type=Path,default=Path.home()/"Downloads"/"mdeq_imagenet.pth")
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--no-perturbations",action="store_true",help="Partial suite, not a complete perturbation study")
+    p.add_argument("--seeds",type=int,nargs="+",help="Run only specified seeds; dataset-wide gates remain based on the original seed count")
     a=p.parse_args()
     P.BATCH=2 if a.dataset=="imagenet" else 8
     torch.set_num_threads(1);torch.set_float32_matmul_precision("highest");torch.backends.cudnn.benchmark=False
@@ -285,6 +286,9 @@ def main():
     seeds=list(range(1,expected+1))
     if a.mode=="preflight":fit_ids=fit_ids[:P.BATCH];ids=ids[:P.BATCH];seeds=seeds[:1]
     if a.dataset=="imagenet" and train is None:seeds=seeds[:1]
+    if a.seeds is not None:
+        if len(set(a.seeds))!=len(a.seeds) or not set(a.seeds).issubset(seeds):p.error(f"--seeds must be unique members of {seeds}")
+        seeds=a.seeds
     metadata=dict(dataset=a.dataset,mode=a.mode,seeds=seeds,train_available=train is not None,
         git_commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
         tracked_git_status=subprocess.check_output(["git","status","--porcelain","--untracked-files=no"],text=True),
