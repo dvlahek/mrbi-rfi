@@ -45,6 +45,19 @@ def timing_summary(out):
     if rows:
         with (out/"timing_summary.csv").open("w",newline="",encoding="utf-8") as f:
             w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+    fits=[]
+    for p in sorted(out.glob("*/seed*/timing/calibration_timing.csv")):
+        groups={}
+        with p.open(newline="",encoding="utf-8") as f:
+            for r in csv.DictReader(f):groups.setdefault(r["method"],[]).append(r)
+        for m,v in groups.items():
+            if len(v)!=3:raise RuntimeError("Incomplete standalone timing")
+            fits.append(dict(dataset=p.parents[2].name,seed=p.parents[1].name,method=m,repeats=len(v),
+                median_calibration_seconds=statistics.median(float(r["fit_seconds"]) for r in v),
+                max_relative_coefficient_difference=max(float(r["relative_coefficient_difference"]) for r in v)))
+    if fits:
+        with (out/"calibration_timing_summary.csv").open("w",newline="",encoding="utf-8") as f:
+            w=csv.DictWriter(f,fieldnames=list(fits[0]));w.writeheader();w.writerows(fits)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -56,13 +69,16 @@ def main():
     p.add_argument("--cifar-data",type=Path,default=Path("../torchdeq-reference/deq-zoo/mdeq/mdeq_cifar/data/cifar10"))
     p.add_argument("--imagenet-data",type=Path,default=Path("E:/datasets/imagenet"))
     p.add_argument("--imagenet-checkpoint",type=Path,default=Path.home()/"Downloads"/"mdeq_imagenet.pth")
-    p.add_argument("--ogb-data",type=Path,default=Path("data/ogb"))
+    p.add_argument("--ogb-data",type=Path,default=None)
     p.add_argument("--graph-checkpoints",type=Path,default=Path("artifacts/ogbn-arxiv"))
     p.add_argument("--trust-ogb-cache",action="store_true",help="Only for your trusted official OGB cache")
     p.add_argument("--no-perturbations",action="store_true")
     p.add_argument("--out",type=Path)
     a=p.parse_args()
     if len(set(a.only))!=len(a.only):p.error("Duplicate dataset")
+    if a.ogb_data is None:
+        candidates=[Path("data/ogb"),Path("../data/ogb"),Path("E:/datasets/ogb"),Path("E:/datasets")]
+        a.ogb_data=next((v for v in candidates if (v/"ogbn_arxiv").is_dir()),candidates[0])
     out=(a.out or Path("../outputs")/("rfi_persistence_suite_"+a.mode+"_"+datetime.datetime.now().strftime("%Y%m%d_%H%M%S"))).resolve()
     out.mkdir(parents=True,exist_ok=False)
     meta=dict(mode=a.mode,requested=a.only,device=a.device,completed=False,
