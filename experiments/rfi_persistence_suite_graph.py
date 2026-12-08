@@ -108,6 +108,36 @@ def functional(model,x,S,values):
     h,y=values;f=GraphMap(model,x,S,RHO)
     return float((f(h)-y).norm()/y.norm().clamp_min(1e-12))
 
+@torch.no_grad()
+def standalone_fit(model,x,S,device,method):
+    device_sync(device);start=time.perf_counter()
+    f=GraphMap(model,x,S,RHO)
+    ref,rr,_=solve(f,f.zero,"picard",REFERENCE_CAP,REFERENCE_TOL)
+    if rr>REFERENCE_TOL:raise RuntimeError("Standalone reference did not converge")
+    nref=f.calls;s=f(f.zero)
+    if method=="learned2":
+        coef={"predictor":ridge_fit([s,f(s)],ref,True)}
+    else:
+        A=ridge_fit([s],ref,True);h=predict([s],A,True)
+        q=s if method in (STATIC,SG) else h
+        r=f(q)-q
+        parts=[r,f.context(r)] if method.endswith("_graph") else [r]
+        coef={"predictor":A,"correction":ridge_fit(parts,ref-h,False)}
+    if f.calls!=nref+2 or f.extra_spmm!=int(method.endswith("_graph")):raise RuntimeError("Standalone fit accounting")
+    device_sync(device)
+    return coef,dict(method=method,fit_seconds=time.perf_counter()-start,fit_map_calls=f.calls,
+                     fit_extra_spmm=f.extra_spmm,reference_rr=rr)
+
+def calibration_timing(model,x,S,device,fresh,seed,out):
+    for rep in range(3):
+        methods=list(METHODS);random.Random(42161+100*seed+rep).shuffle(methods)
+        for pos,m in enumerate(methods):
+            w,r=standalone_fit(model,x,S,device,m)
+            v=fresh[m]
+            n=sum(float((w[k]-v[k]).double().square().sum()) for k in v)
+            d=sum(float(v[k].double().square().sum()) for k in v)
+            append_rows(out/"calibration_timing.csv",[dict(repeat=rep,order=pos,relative_coefficient_difference=(n/max(d,1e-30))**.5,**r)])
+
 def run_seed(a,seed,x,y,S,xt,yt,St,ix,classes,device):
     out=a.out/f"seed{seed}";out.mkdir()
     path=a.checkpoint_root/f"seed{seed}"/"trained_model.pt"
@@ -139,6 +169,7 @@ def run_seed(a,seed,x,y,S,xt,yt,St,ix,classes,device):
         print(f"arxiv seed={seed} {stage} completed",flush=True)
         if ep==3:
             td=out/"timing";td.mkdir()
+            calibration_timing(model,xt,St,device,fresh,seed,td)
             for rep in range(3):
                 r=evaluate(model,x,y,S,ix,device,seed,stage,fresh,anchor,order_seed=100000*(rep+1))
                 for v in r:v["repeat"]=rep
