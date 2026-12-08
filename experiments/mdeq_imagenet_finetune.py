@@ -49,10 +49,44 @@ def perm(n,seed):
 def loader(ds,ids,batch):
     return DataLoader(Subset(ds,ids),batch_size=batch,shuffle=False,num_workers=0)
 
+class PreparedDataset:
+    def __init__(self,root,split,manifest,transform):
+        self.root=root;self.transform=transform
+        self.records=manifest["splits"][split]["records"]
+        self.wnids=manifest["wnids"]
+        if len(self.records)!=manifest["splits"][split]["count"]:raise RuntimeError("Manifest count mismatch")
+        if len({r["sha256"] for r in self.records})!=len(self.records):raise RuntimeError("Duplicate images in prepared split")
+        for r in self.records:
+            p=(root/r["path"]).resolve()
+            if not p.is_relative_to(root) or not 0<=r["label"]<1000 or digest(p)!=r["sha256"]:
+                raise RuntimeError("Prepared image manifest/hash mismatch")
+    def __len__(self):return len(self.records)
+    def __getitem__(self,i):
+        from PIL import Image
+        r=self.records[i]
+        with Image.open(self.root/r["path"]) as im:
+            x=self.transform(im.convert("RGB"))
+        return x,r["label"]
+
 def datasets(a):
     from torchvision.datasets import ImageNet, ImageFolder
     from torchvision.transforms import Compose,Resize,CenterCrop,ToTensor,Normalize
     trans=Compose([Resize(256),CenterCrop(224),ToTensor(),Normalize((.485,.456,.406),(.229,.224,.225))])
+    if a.prepared_data:
+        root=a.prepared_data.resolve()
+        manifest=json.loads((root/"manifest.json").read_text())
+        if manifest.get("source")!="ILSVRC/imagenet-1k" or not manifest.get("revision"):
+            raise RuntimeError("Expected official Hugging Face ImageNet subset manifest")
+        if len(manifest["wnids"])!=1000 or manifest["wnids"]!=sorted(set(manifest["wnids"])):
+            raise RuntimeError("Invalid ImageNet class mapping")
+        train=PreparedDataset(root,"train",manifest,trans)
+        val=PreparedDataset(root,"validation",manifest,trans)
+        if {r["sha256"] for r in train.records}&{r["sha256"] for r in val.records}:
+            raise RuntimeError("Exact duplicate across train/validation")
+        return train,val,dict(kind="official HF ImageNet limited subsets",revision=manifest["revision"],
+            manifest_sha256=digest(root/"manifest.json"),train_size=len(train),val_size=len(val),
+            train_classes=manifest["splits"]["train"]["classes"],val_classes=manifest["splits"]["validation"]["classes"])
+    if a.data is None:raise RuntimeError("Supply --data or --prepared-data")
     val=ImageNet(str(a.data),split="val",transform=trans)
     if len(val)!=50000 or len(val.wnids)!=1000:raise RuntimeError("Official complete ImageNet validation split required")
     if a.train_subset:
@@ -189,7 +223,8 @@ def main():
     p.add_argument("--mode",choices=("smoke","pilot","full"),default="smoke")
     p.add_argument("--upstream",type=Path,required=True)
     p.add_argument("--checkpoint",type=Path,required=True)
-    p.add_argument("--data",type=Path,required=True)
+    p.add_argument("--data",type=Path)
+    p.add_argument("--prepared-data",type=Path)
     p.add_argument("--train-subset",type=Path)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--batch",type=int,default=2)
@@ -220,6 +255,7 @@ def main():
         torch.set_num_threads(1);torch.set_float32_matmul_precision("highest");torch.backends.cudnn.benchmark=False
         P.BATCH=a.batch
         train,val,provenance=datasets(a)
+        if val_n>len(val):raise RuntimeError("Validation cohort exceeds available split")
         if fit_n+steps*a.batch>len(train):raise RuntimeError("Not enough distinct official training samples")
         pool=perm(len(train),SPLIT_SEED)
         fit_ids=pool[:fit_n]
