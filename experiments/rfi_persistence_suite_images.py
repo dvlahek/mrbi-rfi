@@ -28,7 +28,7 @@ def datasets(a):
         root=Path(a.imagenet_data)
         if (root/"train").is_dir() or (root/"ILSVRC2012_img_train.tar").is_file():
             train=ImageNet(str(root),split="train",transform=trans)
-            if train.wnids!=val.wnids:raise RuntimeError("ImageNet class mapping mismatch")
+            if len(train)!=1281167 or train.wnids!=val.wnids:raise RuntimeError("Official complete ImageNet training split and matching classes required")
         else:train=None
         return train,val,val,p[1000:1064],p[4512:4640]
     cls=CIFAR10 if a.dataset=="cifar10" else CIFAR100
@@ -156,6 +156,29 @@ def calibration_timing(model,fit_data,fit_ids,reset,broyden,device,iters,fresh,s
             d=sum(float(y.double().square().sum()) for y in v)
             P.append_rows(out/"calibration_timing.csv",[dict(repeat=rep,order=pos,relative_coefficient_difference=(n/max(d,1e-30))**.5,**r)])
 
+class ShiftedInput:
+    """Fixed normalized-input disturbances, not a standardized corruption benchmark."""
+    def __init__(self,data,kind):self.data,self.kind=data,kind
+    def __len__(self):return len(self.data)
+    def __getitem__(self,i):
+        x,y=self.data[i]
+        if self.kind.startswith("noise"):
+            sigma=.1 if self.kind=="noise01" else .2
+            g=torch.Generator().manual_seed(75119+int(i))
+            x=x+sigma*torch.randn(x.shape,generator=g,dtype=x.dtype)
+        elif self.kind=="contrast05":x=.5*x
+        elif self.kind=="blur3":
+            x=torch.nn.functional.avg_pool2d(x.unsqueeze(0),3,stride=1,padding=1,count_include_pad=False)[0]
+        return x,y
+
+def input_shift(model,test,ids,reset,broyden,device,seed,fresh,anchor,has_training,out,pre):
+    d=out/"input_shift";d.mkdir();rows=[]
+    kinds=("clean","noise01") if pre else ("clean","noise01","noise02","contrast05","blur3")
+    for kind in kinds:
+        r=eval_rows(model,ShiftedInput(test,kind),ids[:128],reset,broyden,device,seed,kind,fresh,anchor if has_training else None,d)
+        P.append_rows(d/"eval.csv",r);rows.extend(r)
+    analyze(rows,[],P.LOCAL[1],(P.LOCAL[0],"learned2"),d)
+
 def run_seed(a,seed,train,fit_data,test,fit_ids,ids,device):
     out=a.out/f"seed{seed}";out.mkdir()
     pre=a.mode=="preflight";torch.manual_seed(seed)
@@ -226,6 +249,7 @@ def run_seed(a,seed,train,fit_data,test,fit_ids,ids,device):
                 for v in rr:v["repeat"]=rep
                 P.append_rows(td/"eval.csv",rr)
     contrasts=analyze(rows,cal,P.LOCAL[1],(P.LOCAL[0],"learned2"),out)
+    input_shift(model,test,ids,reset,broyden,device,seed,fresh,anchor,train is not None,out,pre)
     if not a.no_perturbations:
         if a.dataset=="imagenet" and seed!=1:
             meta["perturbations_complete"]=True
