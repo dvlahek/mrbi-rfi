@@ -74,8 +74,10 @@ def main():
     p.add_argument("--trust-ogb-cache",action="store_true",help="Only for your trusted official OGB cache")
     p.add_argument("--no-perturbations",action="store_true")
     p.add_argument("--out",type=Path)
+    p.add_argument("--seeds",type=int,nargs="+",help="Targeted seed completion for a single image dataset")
     a=p.parse_args()
     if len(set(a.only))!=len(a.only):p.error("Duplicate dataset")
+    if a.seeds is not None and (len(a.only)!=1 or a.only[0]=="ogbn-arxiv"):p.error("--seeds requires one image dataset")
     if a.ogb_data is None:
         candidates=[Path("data/ogb"),Path("../data/ogb"),Path("E:/datasets/ogb"),Path("E:/datasets")]
         a.ogb_data=next((v for v in candidates if (v/"ogbn_arxiv").is_dir()),candidates[0])
@@ -105,6 +107,7 @@ def main():
             cmd=py+["experiments.rfi_persistence_suite_images"]+common+["--dataset",dataset,
                 "--upstream",str(a.upstream),"--warmup-root",str(a.warmup_root),"--cifar-data",str(a.cifar_data),
                 "--imagenet-data",str(a.imagenet_data),"--imagenet-checkpoint",str(a.imagenet_checkpoint)]
+            if a.seeds is not None:cmd+=["--seeds"]+[str(s) for s in a.seeds]
         try:
             code=run(cmd,out/(dataset+".log"))
             cfg=json.loads((dest/"config.json").read_text()) if (dest/"config.json").is_file() else {}
@@ -119,6 +122,9 @@ def main():
     meta["completed"]=all(v["state"]=="completed" and v.get("actual_trajectory_complete")
                           and v.get("perturbations_complete") and all(x is True for x in v["perturbations_complete"])
                           for v in meta["status"].values()) and len(meta["status"])==len(a.only)
+    if a.seeds is not None:
+        meta["completed"]=False
+        meta["targeted_seed_run"]=True
     jsonfile(out/"suite_config.json",meta)
     path=archive(out)
     print("SUITE_STATUS",json.dumps(meta["status"]),flush=True)
