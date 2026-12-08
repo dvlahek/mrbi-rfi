@@ -30,7 +30,7 @@ python -m experiments.dense_mrbi_reduction
 
 For experiments on trained equilibrium models, including CIFAR-10, ImageNet and ogbn-arxiv, see [experiment settings and commands](configs/README.md). The MDEQ implementation and pretrained networks are obtained from [TorchDEQ](https://github.com/locuslab/torchdeq). The three ogbn-arxiv checkpoints are included in `artifacts/ogbn-arxiv/`. The original training source and its license are included in `reproduction/`. The ogbn-products experiment trains its three models directly from the official OGB data. The random-weight MDEQ training experiment does not require pretrained parameters.
 
-The fixed-budget CIFAR-10 multistart comparison is documented in [README_MULTISTART.md](README_MULTISTART.md) and its [locked protocol](configs/mdeq_multistart_protocol.md). The [aggregate results and original run configuration](results/mdeq_multistart/) and [summary reconstruction script](results/summarize_multistart.py) are included. The raw evaluation records are supplied in the supplementary numerical-data package. Both sequential multistart variants yielded higher mean relative residuals than a single zero-initialized solve at all five tested budgets. This does not establish superiority over adaptive or parallel restart policies.
+The fixed-budget CIFAR-10 multistart comparison is documented in [README_MULTISTART.md](README_MULTISTART.md) and its [locked protocol](configs/mdeq_multistart_protocol.md). The [aggregate results and original run configuration](results/mdeq_multistart/) and [summary reconstruction script](results/summarize_multistart.py) are included. The raw and per-image evaluation records are available in [results/revision/multistart](results/revision/multistart/). Both sequential multistart variants yielded higher mean relative residuals than a single zero-initialized solve at all five tested budgets. This does not establish superiority over adaptive or parallel restart policies.
 
 A small graph example can be run on a CPU without downloading the dataset.
 
@@ -56,7 +56,13 @@ During MDEQ training, RFI-cross reduced the number of solver evaluations by 11.6
 python results/summary.py
 ```
 
-For the image inference experiments, the public CSV files contain aggregate values, not individual predictions or residual observations. The supplemental CIFAR-10 multistart experiment includes the original per-image and raw evaluation records in the separate numerical-data package. Both graph experiments include the complete final graph-level evaluation records; the random-weight training experiment includes the recorded per-epoch summaries. The original fitted MDEQ initializer and controller tensors and their output configurations are not included. The confirmation scripts retain their SHA-256 checks for these artifacts. See [settings](configs/README.md) for the required files. The graph and training programs estimate their own correction coefficients, and the released summaries can be inspected without downloading the models.
+The [archived revision results](results/revision/) contain numerical records, paired observations for the archived comparisons, selected fitted coefficients, experiment configurations and verification scripts. To reconstruct and check the archived results without GPU inference or training, install the analysis dependencies described in the [archive guide](results/revision/README.md) and run:
+
+```sh
+python results/revision/verify_all.py
+```
+
+Both graph experiments include final graph-level evaluation records; the random-weight training experiment includes per-epoch summaries. Exact neural-model reruns require the upstream checkpoints and, for some comparisons, original fitted tensors and configurations that are not included. See [the reproduction guide](REPRODUCIBILITY.md) and [experiment settings](configs/README.md) for artifact requirements. Archive verification is distinct from independently repeating model inference and training.
 
 ## License
 

@@ -16,7 +16,13 @@ Run the commands from the repository root. Start with `python -m pip install -r 
 
 ## Numerical verification and exact reruns
 
-The [results directory](results/) contains selected numerical summaries and analysis scripts. The matched-location comparisons and ImageNet fine-tuning summaries from the revision are provided in [revision_primary.csv](results/revision_primary.csv) and [revision_finetuning.csv](results/revision_finetuning.csv). Their aggregate arithmetic can be inspected with `python results/check_revision_summaries.py`. This does not independently reconstruct the paired confidence intervals. The original full evaluation records for the additional studies are not yet all available in this repository. Aggregate tables alone do not permit reconstruction of individual paired confidence intervals or significance tests.
+The [results directory](results/) contains selected numerical summaries and analysis scripts. The matched-location comparisons and ImageNet fine-tuning summaries from the revision are provided in [revision_primary.csv](results/revision_primary.csv) and [revision_finetuning.csv](results/revision_finetuning.csv). Their aggregate arithmetic can be inspected with `python results/check_revision_summaries.py`. This does not independently reconstruct the paired confidence intervals. The [archived revision results](results/revision/) include individual observations for the archived paired comparisons, original configurations, selected fitted coefficients and verification scripts. Follow the [archive guide](results/revision/README.md) to install the analysis dependencies, then run:
+
+```sh
+python results/revision/verify_all.py
+```
+
+This executes the archived numerical checks and reconstructions without GPU inference or training. Some scripts regenerate derived tables in place. Aggregate-only summaries cannot independently reconstruct paired statistics where individual observations are unavailable.
 
 Exact neural-model reruns require the upstream checkpoints and, where specified, the originally fitted initializer or controller tensors. Refer to the individual protocols for data splits, seeds, reference tolerances, solver budgets, artifact requirements and hardware. Keep calibration and online cost separate and include unsuccessful solves. The graph and training programs that fit their own coefficients can be executed independently of the original fitted image-model tensors.
 
